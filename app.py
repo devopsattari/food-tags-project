@@ -905,14 +905,10 @@ def sidebar():
             max_images = 3
         else:
             model, max_images = choice, by_id[choice]["max_images"]
-            st.caption(f"{by_id[choice]['note']} · up to {max_images} photos")
         if available is not None and model and model not in available:
             st.warning("Ye model aap ki key par available nahi. ✅ wala model chunein.")
         elif key and available is None:
             st.caption("Live model list check nahi ho saki.")
-        if available:
-            with st.expander("All models on your key"):
-                st.caption(", ".join(sorted(available)))
         st.divider()
         st.caption(f"Halal Lens v{APP_VERSION} · ingredients checked by local rules, not AI")
     return key, model, max_images
