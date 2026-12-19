@@ -35,7 +35,7 @@ APP_VERSION = "2.1"
 #   A = Lens + chaand (hilal)   B = Lens + check mark
 #   C = Islami 8-kona sitara + lens   D = Food label + lens
 # ---------------------------------------------------------------------------
-LOGO_CHOICE = "A"
+LOGO_CHOICE = "D"
 
 _LOGO_GRAD = '<defs><linearGradient id="hlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e7a4c"/><stop offset="1" stop-color="#063d27"/></linearGradient></defs>'
 
