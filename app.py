@@ -1061,18 +1061,24 @@ def about_tab():
 """)
 
 
+def html(s: str) -> None:
+    """HTML ko markdown se bachata hai: har line ki shuru ki jagah aur khaali lines hata deta hai.
+    (Markdown mein khaali line ke baad indented line 'code block' ban jati hai.)"""
+    st.markdown("\n".join(l.strip() for l in s.splitlines() if l.strip()), unsafe_allow_html=True)
+
+
 def hero(compact: bool):
     lang = st.session_state.lang
     n_ing = len(INGREDIENT_DB)
     n_alias = sum(len(e["aliases"]) for e in INGREDIENT_DB)
     n_e = len(E_INDEX) + len(E_FAMILY)
     if compact:
-        st.markdown(f'''<div class="hero compact"><div class="hero-text"><h1>{logo_img(42, "hero-logo")} Halal <span class="gold">Lens</span></h1>
-            <p class="hero-sub" style="margin:0">{t("hero_sub_short")}</p></div></div>''', unsafe_allow_html=True)
+        html(f'''<div class="hero compact"><div class="hero-text"><h1>{logo_img(42, "hero-logo")} Halal <span class="gold">Lens</span></h1>
+            <p class="hero-sub" style="margin:0">{t("hero_sub_short")}</p></div></div>''')
         return
     ur_line = "" if lang == "ur" else f'<p class="hero-ur">{TEXT["ur"]["hero_sub"]}</p>'
     sub_cls = "hero-ur" if lang == "ur" else "hero-sub"
-    st.markdown(f'''
+    html(f'''
 <div class="hero">
   <div class="hero-text">
     <div class="hero-brand">{logo_img(46, "hero-logo")}<span class="hero-badge">{t("hero_badge")}</span></div>
@@ -1096,16 +1102,16 @@ def hero(compact: bool):
     </div>
     <div class="lens">🔍</div>
   </div>
-</div>''', unsafe_allow_html=True)
+</div>''')
 
 
 def how_it_works():
-    st.markdown(f'''<div class="section-title">{t("how_title")}</div>
+    html(f'''<div class="section-title">{t("how_title")}</div>
 <div class="steps">
   <div class="step"><div class="num">1</div><b>{t("s1")}</b><span>{t("s1d")}</span></div>
   <div class="step"><div class="num">2</div><b>{t("s2")}</b><span>{t("s2d")}</span></div>
   <div class="step"><div class="num">3</div><b>{t("s3")}</b><span>{t("s3d")}</span></div>
-</div>''', unsafe_allow_html=True)
+</div>''')
 
 
 def main():
