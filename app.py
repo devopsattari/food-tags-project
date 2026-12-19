@@ -28,9 +28,32 @@ import requests
 import streamlit as st
 from PIL import Image, ImageOps
 
-APP_VERSION = "2.0"
+APP_VERSION = "2.1"
 
-st.set_page_config(page_title="Halal Lens", page_icon="🔍", layout="wide")
+# ---------------------------------------------------------------------------
+# Logo — 4 options. Pasand ka logo chunne ke liye LOGO_CHOICE badlein: "A", "B", "C" ya "D".
+#   A = Lens + chaand (hilal)   B = Lens + check mark
+#   C = Islami 8-kona sitara + lens   D = Food label + lens
+# ---------------------------------------------------------------------------
+LOGO_CHOICE = "A"
+
+_LOGO_GRAD = '<defs><linearGradient id="hlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e7a4c"/><stop offset="1" stop-color="#063d27"/></linearGradient></defs>'
+
+LOGOS = {
+    'A': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + _LOGO_GRAD + '<rect width="64" height="64" rx="16" fill="url(#hlg)"/><path d="M26.66 18.51 A8.5 8.5 0 1 0 35.06 29.70 A7 7 0 0 1 26.66 18.51 Z" fill="#e8b931"/><circle cx="27" cy="27" r="14.5" fill="none" stroke="#fff" stroke-width="4.5"/><line x1="37.5" y1="37.5" x2="49" y2="49" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="34.5" cy="21" r="1.5" fill="#e8b931"/></svg>',
+    'B': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + _LOGO_GRAD + '<rect width="64" height="64" rx="16" fill="url(#hlg)"/><circle cx="27" cy="27" r="15" fill="rgba(255,255,255,.12)" stroke="#e8b931" stroke-width="4.5"/><path d="M19.5 27.5 L25 33 L35 21.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="38" y1="38" x2="49" y2="49" stroke="#e8b931" stroke-width="7" stroke-linecap="round"/></svg>',
+    'C': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + _LOGO_GRAD + '<rect x="10.5" y="10.5" width="43" height="43" rx="3" fill="url(#hlg)"/><rect x="10.5" y="10.5" width="43" height="43" rx="3" fill="url(#hlg)" transform="rotate(45 32 32)"/><rect x="15" y="15" width="34" height="34" rx="2" fill="none" stroke="#e8b931" stroke-width="1.5"/><rect x="15" y="15" width="34" height="34" rx="2" fill="none" stroke="#e8b931" stroke-width="1.5" transform="rotate(45 32 32)"/><circle cx="30" cy="30" r="9" fill="#0a5233" stroke="#fff" stroke-width="3.8"/><line x1="36.6" y1="36.6" x2="43" y2="43" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>',
+    'D': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + _LOGO_GRAD + '<rect width="64" height="64" rx="16" fill="url(#hlg)"/><g transform="rotate(-7 28 30)"><rect x="13" y="11" width="29" height="38" rx="4.5" fill="#fffdf7"/><rect x="16.5" y="14.5" width="22" height="7" rx="2" fill="#e8b931"/><rect x="16.5" y="25" width="20" height="2.6" rx="1.3" fill="#d6dccf"/><rect x="16.5" y="30" width="14" height="2.6" rx="1.3" fill="#d6dccf"/><rect x="16.5" y="35" width="18" height="2.6" rx="1.3" fill="#d6dccf"/></g><circle cx="38" cy="38" r="9.5" fill="rgba(255,255,255,.35)" stroke="#e8b931" stroke-width="4"/><line x1="45" y1="45" x2="52" y2="52" stroke="#e8b931" stroke-width="6" stroke-linecap="round"/></svg>',
+}
+
+LOGO_SVG = LOGOS.get(LOGO_CHOICE, LOGOS["A"])
+LOGO_URI = "data:image/svg+xml;base64," + base64.b64encode(LOGO_SVG.encode()).decode()
+
+
+def logo_img(size: int, cls: str = "") -> str:
+    return f'<img src="{LOGO_URI}" width="{size}" height="{size}" class="{cls}" alt="Halal Lens logo">'
+
+st.set_page_config(page_title="Halal Lens", page_icon=LOGO_SVG, layout="wide")
 
 # ---------------------------------------------------------------------------
 # 1. Translations (English / اردو)
@@ -685,9 +708,12 @@ button[kind="secondary"], [data-testid="stBaseButton-secondary"] { border-radius
 
 .app-footer { text-align: center; color: var(--muted); font-size: .82rem; margin: 34px 0 10px; padding-top: 18px; border-top: 1px solid #e3e8e1; }
 .side-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-.side-brand .logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, var(--g), var(--g-dark));
-                    display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+.side-brand .logo { width: 44px; height: 44px; flex: 0 0 44px; filter: drop-shadow(0 6px 10px rgba(6,61,39,.25)); }
 .side-brand b { font-size: 1.15rem; }
+.hero-brand { display: flex; align-items: center; gap: 12px; }
+.hero-logo { border-radius: 12px; box-shadow: 0 0 0 2px rgba(255,255,255,.18); vertical-align: middle; }
+.hero.compact h1 .hero-logo { margin: -6px 6px 0 0; }
+.foot-logo { vertical-align: -5px; margin-right: 2px; }
 
 @media (max-width: 1250px) { .hero-art { right: 28px; width: 200px; } .hero-text { max-width: 500px; } }
 @media (max-width: 1100px) { .hero-art { display: none; } .hero-text { max-width: 100%; } }
@@ -696,6 +722,29 @@ button[kind="secondary"], [data-testid="stBaseButton-secondary"] { border-radius
   .hero h1 { font-size: 2.2rem; }
   .steps { grid-template-columns: 1fr; }
   .stats { gap: 18px; }
+}
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  /* header ko apna background do taa ke "»" button content ke upar na tairay */
+  header[data-testid="stHeader"] { background: var(--bg) !important; }
+  .block-container { padding-top: 3.6rem !important; padding-left: .85rem !important; padding-right: .85rem !important; }
+  .hero { padding: 24px 18px; border-radius: 20px; }
+  .hero h1 { font-size: 1.85rem; }
+  .hero.compact { padding: 18px; }
+  .hero.compact h1 { font-size: 1.5rem; }
+  .hero-sub { font-size: 1rem; }
+  .chips span { font-size: .8rem; padding: 6px 10px; }
+  .stats { gap: 14px; flex-wrap: wrap; }
+  .stats b { font-size: 1.35rem; }
+  /* tabs: scroll ki bajaye 2x2 grid mein wrap */
+  [data-testid="stTabs"] [role="tablist"] { flex-wrap: wrap !important; overflow: visible !important; gap: 4px; }
+  [data-testid="stTabs"] [role="tab"] { flex: 1 1 calc(50% - 4px); justify-content: center; padding: 8px 6px; margin: 0 !important; }
+  [data-testid="stTabs"] [role="tab"] p { font-size: .85rem; white-space: nowrap; }
+  /* "How do you want to check?" ke options bhi wrap hon */
+  [data-testid="stButtonGroup"] [role="radiogroup"] { flex-wrap: wrap !important; gap: 6px; }
+  [data-testid="stButtonGroup"] [role="radiogroup"] button { flex: 1 1 calc(50% - 6px); border-radius: 10px !important; margin: 0 !important; }
+  .hl-verdict { padding: 16px; gap: 12px; }
+  .hl-verdict h2 { font-size: 1.3rem; }
 }
 </style>
 """.replace("PATTERN", PATTERN)
@@ -821,7 +870,7 @@ def init_state():
 
 def sidebar():
     with st.sidebar:
-        st.markdown('<div class="side-brand"><div class="logo">🔍</div><div><b>Halal Lens</b><br>'
+        st.markdown(f'<div class="side-brand">{logo_img(44, "logo")}<div><b>Halal Lens</b><br>'
                     '<span class="hl-muted">Halal food label checker</span></div></div>', unsafe_allow_html=True)
         st.divider()
         lang_choice = st.radio("🌐 " + t("language"), ["English", "اردو"], horizontal=True, index=0 if st.session_state.lang == "en" else 1)
@@ -1022,7 +1071,7 @@ def hero(compact: bool):
     n_alias = sum(len(e["aliases"]) for e in INGREDIENT_DB)
     n_e = len(E_INDEX) + len(E_FAMILY)
     if compact:
-        st.markdown(f'''<div class="hero compact"><div class="hero-text"><h1>🔍 Halal <span class="gold">Lens</span></h1>
+        st.markdown(f'''<div class="hero compact"><div class="hero-text"><h1>{logo_img(42, "hero-logo")} Halal <span class="gold">Lens</span></h1>
             <p class="hero-sub" style="margin:0">{t("hero_sub_short")}</p></div></div>''', unsafe_allow_html=True)
         return
     ur_line = "" if lang == "ur" else f'<p class="hero-ur">{TEXT["ur"]["hero_sub"]}</p>'
@@ -1030,7 +1079,7 @@ def hero(compact: bool):
     st.markdown(f'''
 <div class="hero">
   <div class="hero-text">
-    <span class="hero-badge">🕌 {t("hero_badge")}</span>
+    <div class="hero-brand">{logo_img(46, "hero-logo")}<span class="hero-badge">{t("hero_badge")}</span></div>
     <h1>{t("hero_title")}<br><span class="gold">{t("hero_title2")}</span></h1>
     <p class="{sub_cls}">{t("hero_sub")}</p>
     {ur_line}
@@ -1082,7 +1131,7 @@ def main():
         history_tab()
     with tabs[3]:
         about_tab()
-    st.markdown(f'<div class="app-footer">🔍 <b>Halal Lens</b> — {t("footer")}<br>{t("disclaimer")}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="app-footer">{logo_img(22, "foot-logo")} <b>Halal Lens</b> — {t("footer")}<br>{t("disclaimer")}</div>', unsafe_allow_html=True)
 
 
 if __name__ == "__main__":
