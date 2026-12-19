@@ -71,7 +71,7 @@ TEXT = {
         "expiry_opt": "Expiry / best-before date (optional)",
         "logo_opt": "Halal logo / certifier on pack (optional)",
         "barcode": "Barcode number", "market": "Where was it bought? (optional)",
-        "analyze": "Analyze", "new_scan": "New check",
+        "analyze": "Analyze", "new_scan": "New check", "home": "Home",
         "reading": "Reading the label…", "no_key": "No AI key found. Use 'Paste ingredients' or 'Barcode', or add a key in the sidebar.",
         "verdict": "Result", "evidence": "Evidence summary",
         "ingredients": "Ingredients", "certification": "Certification", "expiry": "Expiry",
@@ -110,7 +110,7 @@ TEXT = {
         "expiry_opt": "ایکسپائری تاریخ (اختیاری)",
         "logo_opt": "پیک پر حلال لوگو / ادارہ (اختیاری)",
         "barcode": "بارکوڈ نمبر", "market": "کہاں سے خریدا؟ (اختیاری)",
-        "analyze": "چیک کریں", "new_scan": "نیا چیک",
+        "analyze": "چیک کریں", "new_scan": "نیا چیک", "home": "ہوم",
         "reading": "لیبل پڑھا جا رہا ہے…", "no_key": "AI کی کوئی key نہیں ملی۔ 'اجزاء پیسٹ کریں' یا 'بارکوڈ' استعمال کریں، یا سائیڈبار میں key ڈالیں۔",
         "verdict": "نتیجہ", "evidence": "ثبوت کا خلاصہ",
         "ingredients": "اجزاء", "certification": "سرٹیفکیشن", "expiry": "ایکسپائری",
@@ -785,6 +785,7 @@ def report_text(r: Result) -> str:
 
 
 def show_result(r: Result):
+    home_button("result_top")
     lang = st.session_state.lang
     bg, fg, icon, title = VERDICT_STYLE[r.verdict]
     reasons_html = "".join(f"<div>• {x}</div>" for x in r.reasons)
@@ -847,9 +848,7 @@ def show_result(r: Result):
     with col_a:
         st.download_button(t("download"), report_text(r), file_name=f"halal_lens_{r.checked_at.replace(' ', '_').replace(':', '')}.txt", width="stretch")
     with col_b:
-        if st.button(t("new_scan"), width="stretch"):
-            st.session_state.result = None
-            st.rerun()
+        st.button(t("new_scan"), width="stretch", on_click=go_home)
     st.info(t("disclaimer"))
 
 
@@ -862,6 +861,20 @@ def save_result(r: Result):
 # ---------------------------------------------------------------------------
 # 10. App
 # ---------------------------------------------------------------------------
+def tab_labels() -> list[str]:
+    return ["📷 " + t("tab_scan"), "🔢 " + t("tab_lookup"), "🕘 " + t("tab_history"), "ℹ️ " + t("tab_about")]
+
+
+def go_home():
+    """Home: result saaf karo aur pehla tab (Check a product) kholo."""
+    st.session_state.result = None
+    st.session_state["main_tabs"] = tab_labels()[0]
+
+
+def home_button(where: str):
+    st.button("🏠 " + t("home"), key=f"home_{where}", on_click=go_home)
+
+
 def init_state():
     defaults = {"lang": "en", "result": None, "history": [], "session_keys": {}}
     for k, v in defaults.items():
@@ -872,9 +885,13 @@ def sidebar():
     with st.sidebar:
         st.markdown(f'<div class="side-brand">{logo_img(44, "logo")}<div><b>Halal Lens</b><br>'
                     '<span class="hl-muted">Halal food label checker</span></div></div>', unsafe_allow_html=True)
+        home_button("sidebar")
         st.divider()
         lang_choice = st.radio("🌐 " + t("language"), ["English", "اردو"], horizontal=True, index=0 if st.session_state.lang == "en" else 1)
-        st.session_state.lang = "en" if lang_choice == "English" else "ur"
+        new_lang = "en" if lang_choice == "English" else "ur"
+        if new_lang != st.session_state.lang:
+            st.session_state.lang = new_lang
+            st.session_state.pop("main_tabs", None)  # tab ke naam zubaan ke saath badalte hain
 
         st.markdown("##### 🤖 AI model · Groq (free)")
         key = get_secret("GROQ_API_KEY") or st.session_state.session_keys.get("Groq", "")
@@ -1003,6 +1020,7 @@ def scan_tab(key, model, max_images):
 
 
 def lookup_tab():
+    home_button("lookup_tab")
     q = st.text_input(t("lookup_ph"), label_visibility="collapsed", placeholder=t("lookup_ph"))
     if q.strip():
         results = []
@@ -1026,6 +1044,7 @@ def lookup_tab():
 
 
 def history_tab():
+    home_button("history_tab")
     hist = st.session_state.history
     if not hist:
         st.info(t("history_empty"))
@@ -1048,6 +1067,7 @@ def history_tab():
 
 
 def about_tab():
+    home_button("about_tab")
     st.markdown(f"""
 **Halal Lens v{APP_VERSION}**
 
@@ -1124,7 +1144,7 @@ def main():
     hero(compact=has_result)
     if not has_result:
         how_it_works()
-    tabs = st.tabs(["📷 " + t("tab_scan"), "🔢 " + t("tab_lookup"), "🕘 " + t("tab_history"), "ℹ️ " + t("tab_about")])
+    tabs = st.tabs(tab_labels(), key="main_tabs", on_change="rerun")
     with tabs[0]:
         scan_tab(key, model, max_images)
     with tabs[1]:
